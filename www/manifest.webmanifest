@@ -1,0 +1,17 @@
+{
+  "name": "일당수첩 - 시선인테리어필름",
+  "short_name": "일당수첩",
+  "description": "일한 날, 일당, 받은 돈, 받을 돈을 적는 노무자용 수첩",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1d36",
+  "theme_color": "#0f1d36",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f1d36">
 <title>시선인테리어필름 일당수첩</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="일당수첩">
 <style>
 :root{--nv:#12223f;--nv2:#0a1426;--gd:#c9a45c;--gd2:#7a6230;--pos:#1e7d4f;--bg:#f2f1ee;--card:#fff;--ink:#1b1f27;--sub:#6b7079;--line:#e3e1db;--red:#c0392b;--amb:#b9770e;--fs:18px;--sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
 html.s{--fs:16px}html.l{--fs:21px}
@@ -113,6 +120,10 @@ textarea{min-height:64px;resize:vertical}
 .brand{text-align:center;font-size:11px;letter-spacing:.18em;color:#a39d90;margin:14px 0 4px}
 .toast{position:fixed;left:50%;bottom:calc(30px + var(--sab));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:.85em;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 .toast.on{opacity:.93}
+.inst{background:#fff;border:1.5px solid var(--gd);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:.9em}
+.inst b{color:var(--nv)}.inst ol{margin:6px 0 0;padding-left:1.3em}.inst li{margin:3px 0}
+.inst .x{float:right;border:0;background:none;color:var(--sub);font-size:1.1em}
+.inst .share{display:inline-block;border:1.5px solid #1f5fa8;color:#1f5fa8;border-radius:6px;padding:0 5px;font-weight:700}
 </style>
 </head>
 <body>
@@ -188,8 +199,17 @@ function moveM(k){let [y,m]=S.ym.split('-').map(Number);m+=k;if(m<1){m=12;y--}if
 function goToday(){S.ym=today().slice(0,7);S.sel=today();S.pick=false;S.edit=null;render()}
 function lastSite(){const w=[...D.work].filter(e=>e.date<=today()).sort((a,b)=>b.date.localeCompare(a.date)).find(e=>D.sites[e.sid]&&!D.sites[e.sid].done);if(w)return D.sites[w.sid];return Object.values(D.sites).filter(s=>!s.done).sort((a,b)=>(b.upd||0)-(a.upd||0))[0]}
 function overdue(){return Object.values(D.sites).filter(s=>s.dueDate&&s.dueDate<today()&&stat(s.id).due>0)}
+const UA=navigator.userAgent||'';
+const isIOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
+const inApp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(UA);
+function installCard(){if(CAP||isStandalone)return'';try{if(localStorage.getItem('ildang-inst-hide'))return''}catch(e){}
+  const hide=`<button class="x" onclick="try{localStorage.setItem('ildang-inst-hide','1')}catch(e){};render()" aria-label="닫기">✕</button>`;
+  if(inApp)return `<div class="inst">${hide}<b>📲 앱으로 설치하려면</b><br>지금은 카카오톡(앱 안) 화면이에요. 오른쪽 위 <b>⋯</b> 또는 <b>⋮</b> 메뉴 → <b>${isIOS?'Safari로 열기':'다른 브라우저로 열기'}</b>를 누른 뒤 설치하세요.${/KAKAOTALK/i.test(UA)?`<br><a class="mini" style="display:inline-block;margin-top:8px;text-decoration:none" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">바로 열기</a>`:''}</div>`;
+  if(isIOS)return `<div class="inst">${hide}<b>📲 아이폰 홈 화면에 설치하기</b><ol><li>Safari 아래(또는 위)의 <span class="share">⬆︎</span> <b>공유</b> 버튼을 누르세요 (안 보이면 <b>⋯</b> → 공유)</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 누르세요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝! 홈 화면의 <b>일당수첩</b> 아이콘으로 여세요</li></ol></div>`;
+  return '';}
 function homeCal(){
-  let h=tabs();
+  let h=tabs()+installCard();
   const od=overdue();if(od.length)h+=`<div class="card" style="border:1.5px solid var(--red);background:#fff5f3"><h2 style="color:var(--red)">⚠ 약속한 날이 지났는데 못 받은 돈</h2><div class="tbl">`+od.map(s=>`<div class="l" onclick="openSite('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name||'현장')}</b><br><small>${dlabel(s.dueDate)} 약속${s.boss?' · '+esc(s.boss):''}</small></span><span class="minus">${won(stat(s.id).due)}</span></div>`).join('')+`</div></div>`;
   const act=Object.values(D.sites).filter(s=>!s.done);
   if(!Object.keys(D.sites).length)h+=`<div class="card guide"><h2>👋 처음 쓰시나요?</h2><ol><li><b>🏗 현장</b>에서 일하러 가는 현장과 일당을 등록하세요</li><li>일한 날 달력에서 날짜를 누르고 <b>＋ 일한 현장 추가</b>를 누르세요</li><li>돈을 받으면 현장에서 <b>받은 돈</b>을 적으세요. 받을 돈이 자동 계산돼요</li></ol></div>`;
@@ -372,6 +392,7 @@ function claimText(sid,ym){const s=D.sites[sid],t=stat(sid);let w=siteWork(sid);
   L.push('','— 시선인테리어필름 일당수첩 앱');return L.join('\n')}
 async function shareText(t,msg){
   if(CAP&&CAP.Share){try{await CAP.Share.share({text:t,dialogTitle:'보낼 곳을 고르세요 (카카오톡·문자 등)'});return}catch(e){if(e&&/cancel/i.test(e.message||''))return}}
+  if(!CAP&&navigator.share&&!msg){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
   const okm=msg||'복사했어요. 카톡이나 문자에 붙여넣기 하세요';
   try{await navigator.clipboard.writeText(t);toast(okm)}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?okm:'복사가 막혀 있어요')}}
 
@@ -382,6 +403,7 @@ let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add(
 
 try{const f=localStorage.getItem('sisun-ildang-fs');if(f&&f!=='m')document.documentElement.className=f}catch(e){}
 load();cleanEmpty();render();
+if(!CAP&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(CAP){
   if(CAP.Preferences)CAP.Preferences.get({key:LS}).then(r=>{if(r&&r.value){const o=JSON.parse(r.value);if((o.upd||0)>(D.upd||0)){loadObj(o);try{localStorage.setItem(LS,r.value)}catch(e){}render()}}else if(D.work.length||Object.keys(D.sites).length)save()}).catch(()=>{});
   if(CAP.App)CAP.App.addListener('backButton',goBack);

@@ -1,4 +1,4 @@
-name: 일당수첩 안드로이드 앱 만들기
+name: 일당수첩 만들기 (안드로이드 + 아이폰 웹앱)
 
 on:
   push:
@@ -6,18 +6,41 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  iphone-web:
+    name: 아이폰용 웹앱 올리기
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: 웹앱 파일 준비
+        run: |
+          mkdir -p _site
+          cp -r www/* _site/
+          sed -i "s/__VER__/${{ github.run_number }}/" _site/sw.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  android:
+    name: 안드로이드 앱 만들기
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - name: 파일 제자리로 정리
+      - name: 서명 열쇠 꺼내기
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          mkdir -p www native assets
-          for f in index.html; do [ -f "$f" ] && mv -f "$f" www/ || true; done
-          for f in patch-android.sh signing.gradle upload.jks; do [ -f "$f" ] && mv -f "$f" native/ || true; done
-          for f in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do [ -f "$f" ] && mv -f "$f" assets/ || true; done
-          ls -R www native assets
+          if [ -z "$KS" ]; then echo "::error::깃허브 설정 → Secrets and variables → Actions 에 KEYSTORE_B64 를 넣어 주세요"; exit 1; fi
+          echo "$KS" | base64 -d > native/upload.jks
 
       - uses: actions/setup-node@v5
         with:
@@ -45,6 +68,8 @@ jobs:
 
       - name: 앱 빌드 (AAB + APK)
         working-directory: android
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace

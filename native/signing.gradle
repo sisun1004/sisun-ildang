@@ -1,12 +1,13 @@
 
 // --- 시선 일당수첩: 업로드 키 서명 (patch-android.sh가 붙임) ---
+// 열쇠와 비밀번호는 깃허브 설정 → Secrets 에 숨겨 두고, 빌드할 때만 꺼내 씀
 android {
     signingConfigs {
         upload {
             storeFile file("../../native/upload.jks")
-            storePassword "b6z1665uFfgWefEPTenl"
+            storePassword System.getenv("KS_PASS")
             keyAlias "sisun"
-            keyPassword "b6z1665uFfgWefEPTenl"
+            keyPassword System.getenv("KS_PASS")
         }
     }
     buildTypes {
