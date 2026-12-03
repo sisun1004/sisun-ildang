@@ -1,0 +1,14 @@
+{
+  "appId": "com.sisuninterior.ildang",
+  "appName": "일당수첩",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0f1d36"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
+  }
+}

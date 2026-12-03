@@ -1,0 +1,68 @@
+name: 일당수첩 안드로이드 앱 만들기
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 파일 제자리로 정리
+        run: |
+          mkdir -p www native assets
+          for f in index.html; do [ -f "$f" ] && mv -f "$f" www/ || true; done
+          for f in patch-android.sh signing.gradle upload.jks; do [ -f "$f" ] && mv -f "$f" native/ || true; done
+          for f in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do [ -f "$f" ] && mv -f "$f" assets/ || true; done
+          ls -R www native assets
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 패키지 설치
+        run: npm install
+
+      - name: 안드로이드 프로젝트 만들기
+        run: npx cap add android
+
+      - name: 아이콘·시작화면
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0f1d36' --iconBackgroundColorDark '#0f1d36' --splashBackgroundColor '#0f1d36' --splashBackgroundColorDark '#0f1d36'
+
+      - name: 서명·버전
+        run: bash native/patch-android.sh ${{ github.run_number }}
+
+      - name: 웹 파일 넣기
+        run: npx cap sync android
+
+      - name: 앱 빌드 (AAB + APK)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease --no-daemon --stacktrace
+
+      - name: 파일 이름 정리
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab out/sisun-ildang-${{ github.run_number }}.aab
+          cp android/app/build/outputs/apk/release/app-release.apk out/sisun-ildang-${{ github.run_number }}.apk
+
+      - name: 플레이스토어용 AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: playstore-aab-${{ github.run_number }}
+          path: out/*.aab
+
+      - name: 테스트 설치용 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-apk-${{ github.run_number }}
+          path: out/*.apk

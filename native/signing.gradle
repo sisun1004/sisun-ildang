@@ -1,0 +1,18 @@
+
+// --- 시선 일당수첩: 업로드 키 서명 (patch-android.sh가 붙임) ---
+android {
+    signingConfigs {
+        upload {
+            storeFile file("../../native/upload.jks")
+            storePassword "b6z1665uFfgWefEPTenl"
+            keyAlias "sisun"
+            keyPassword "b6z1665uFfgWefEPTenl"
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.upload
+            minifyEnabled false
+        }
+    }
+}

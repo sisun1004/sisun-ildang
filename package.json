@@ -1,0 +1,17 @@
+{
+  "name": "sisun-ildang",
+  "version": "1.0.0",
+  "private": true,
+  "description": "시선인테리어필름 일당수첩 - 노무자용 일한 날·인건비·받을 돈 관리",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0"
+  }
+}
