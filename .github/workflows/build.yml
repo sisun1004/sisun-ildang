@@ -7,7 +7,8 @@ on:
 
 jobs:
   iphone-web:
-    name: 아이폰용 웹앱 올리기
+    name: 아이폰용 웹앱 + 설치 페이지 올리기
+    needs: android
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -21,7 +22,14 @@ jobs:
         run: |
           mkdir -p _site
           cp -r www/* _site/
+          cp -r site/* _site/
           sed -i "s/__VER__/${{ github.run_number }}/" _site/sw.js
+      - name: 안드로이드 설치 파일 가져오기
+        uses: actions/download-artifact@v4
+        with:
+          name: test-apk-${{ github.run_number }}
+          path: apk
+      - run: cp apk/*.apk _site/ildang.apk
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

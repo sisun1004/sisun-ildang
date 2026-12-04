@@ -362,6 +362,7 @@ function homeMoney(){
   <label class="f">입금 받을 계좌</label><input value="${esc(D.me.bank)}" placeholder="예) 국민 123456-78-901234 홍길동" oninput="D.me.bank=this.value;save()">
   <p class="hint">이 정보는 이 폰에만 저장돼요.</p></div>`;
   h+=`<div class="card"><h2>📦 데이터 백업</h2><p class="hint" style="margin-top:0">폰을 바꾸기 전에 백업 코드를 보내 두세요 (카톡 나에게 보내기 등).<br>${D.lastBackup?'마지막 백업: '+Math.floor((Date.now()-D.lastBackup)/864e5)+'일 전':'<b style="color:var(--red)">아직 백업한 적이 없어요</b>'}</p><div class="row2"><button class="btn line" onclick="shareText(backupCode(),'백업 코드를 복사했어요')">백업 코드 보내기</button><button class="btn line" onclick="restore()">백업 불러오기</button></div></div>`;
+  h+=`<div class="card"><h2>📤 앱 공유하기</h2><p class="hint" style="margin-top:0">동료에게 링크를 보내면, 누르기만 하면 설치 화면이 열려요.</p><button class="btn" onclick="shareApp('')">앱 링크 보내기 (자동 구분)</button><div class="row2" style="margin-top:8px"><button class="btn line" onclick="shareApp('iphone')">🍎 아이폰용</button><button class="btn line" onclick="shareApp('android')">🤖 안드로이드용</button></div></div>`;
   return h;
 }
 function backupCode(){D.lastBackup=Date.now();save();return 'SISUNILDANG:'+JSON.stringify(D)}
@@ -390,6 +391,9 @@ function claimText(sid,ym){const s=D.sites[sid],t=stat(sid);let w=siteWork(sid);
   if(D.me.bank)L.push('',`입금 계좌: ${D.me.bank}`);
   if(D.me.tel)L.push(`연락처: ${D.me.tel}`);
   L.push('','— 시선인테리어필름 일당수첩 앱');return L.join('\n')}
+const APP_BASE='https://sisun1004.github.io/sisun-ildang/';
+function shareApp(os){const u=APP_BASE+(os==='iphone'?'iphone/':os==='android'?'android/':'download.html');const who=os==='iphone'?'아이폰용 ':os==='android'?'안드로이드용 ':'';
+  shareText(`📒 [일당수첩] ${who}앱\n일한 날·현장·받을 돈을 달력으로 정리하고, 밀린 일당 청구 문자도 바로 보내요. (무료)\n\n👇 눌러서 설치\n${u}\n\n— 시선인테리어필름`)}
 async function shareText(t,msg){
   if(CAP&&CAP.Share){try{await CAP.Share.share({text:t,dialogTitle:'보낼 곳을 고르세요 (카카오톡·문자 등)'});return}catch(e){if(e&&/cancel/i.test(e.message||''))return}}
   if(!CAP&&navigator.share&&!msg){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
