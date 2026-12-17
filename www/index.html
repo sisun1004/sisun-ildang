@@ -228,7 +228,8 @@ function installCard(){if(CAP||isStandalone)return'';try{if(localStorage.getItem
   if(isIOS)return `<div class="inst">${hide}<b>📲 아이폰 홈 화면에 설치하기</b><ol><li>Safari 아래(또는 위)의 <span class="share">⬆︎</span> <b>공유</b> 버튼을 누르세요 (안 보이면 <b>⋯</b> → 공유)</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 누르세요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝! 홈 화면의 <b>일당수첩</b> 아이콘으로 여세요</li></ol></div>`;
   return '';}
 const BLOG='https://blog.naver.com/duke2678';
-const adBar=()=>`<a class="ad" href="${BLOG}" target="_blank" rel="noopener" onclick="return openExt(this.href)"><span class="ic">🏠</span><span class="tx"><b>필름 시공 사례 보기</b><small>시선인테리어필름 · 010-9985-9426</small></span><span class="go">보기 ›</span></a>`;
+const updBar=()=>NEWVER>APP_VER&&CAP?`<a class="ad" style="background:linear-gradient(135deg,#c0392b,#962d22);box-shadow:0 3px 10px rgba(192,57,43,.35)" href="${APP_BASE}ildang.apk" onclick="return openExt(this.href)"><span class="ic">🆕</span><span class="tx"><b>새 버전이 나왔어요</b><small>눌러서 받은 뒤 설치하면 기록은 그대로예요</small></span><span class="go">업데이트</span></a>`:'';
+const adBar=()=>updBar()+`<a class="ad" href="${BLOG}" target="_blank" rel="noopener" onclick="return openExt(this.href)"><span class="ic">🏠</span><span class="tx"><b>필름 시공 사례 보기</b><small>시선인테리어필름 · 010-9985-9426</small></span><span class="go">보기 ›</span></a>`;
 function homeCal(){
   let h=adBar()+tabs()+installCard();
   const od=overdue();if(od.length)h+=`<div class="card" style="border:1.5px solid var(--red);background:#fff5f3"><h2 style="color:var(--red)">⚠ 약속한 날이 지났는데 못 받은 돈</h2><div class="tbl">`+od.map(s=>`<div class="l" onclick="openSite('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name||'현장')}</b><br><small>${dlabel(s.dueDate)} 약속${s.boss?' · '+esc(s.boss):''}</small></span><span class="minus">${won(stat(s.id).due)}</span></div>`).join('')+`</div><p class="hint">먼저 현장에 들어가서 <b>청구 문자</b>를 보내 두세요. 그래도 안 주면 고용노동부에 상담할 수 있어요. 이 앱의 일한 날 기록과 보낸 청구 문자가 증거가 돼요.</p><a class="tel" style="color:var(--red);border-color:var(--red)" href="tel:1350">📞 고용노동부 상담 1350</a></div>`;
@@ -455,6 +456,7 @@ function homeMoney(){
   <button class="btn line" onclick="$('#bkIn').click()">📂 백업 파일 불러오기</button>
   <input type="file" id="bkIn" accept=".json,.txt,application/json,text/plain" hidden onchange="restoreFile(this)">
   <p class="hint" style="text-align:center;margin-top:10px">파일이 안 될 때: <a href="#" onclick="shareText(backupCode(),'백업 코드를 복사했어요');return false">코드로 보내기</a> · <a href="#" onclick="restore();return false">코드 붙여넣기</a></p></div>`;
+  if(CAP)h+=`<div class="card"><h2>🔄 앱 업데이트</h2><p class="hint" style="margin-top:0">지금 버전: v${APP_VER}. 새 버전이 나오면 맨 위에 빨간 버튼이 떠요.</p><button class="btn line" onclick="checkUpd(1)">새 버전 확인하기</button></div>`;
   h+=`<div class="card"><h2>📤 앱 공유하기</h2><p class="hint" style="margin-top:0">동료에게 링크를 보내면, 누르기만 하면 설치 화면이 열려요.</p><button class="btn" onclick="shareApp('')">앱 링크 보내기 (자동 구분)</button><div class="row2" style="margin-top:8px"><button class="btn line" onclick="shareApp('iphone')">🍎 아이폰용</button><button class="btn line" onclick="shareApp('android')">🤖 안드로이드용</button></div></div>`;
   return h;
 }
@@ -521,6 +523,7 @@ function claimText(sid,ym){const s=D.sites[sid],t=stat(sid);let w=siteWork(sid);
   if(D.me.tel)L.push(`연락처: ${D.me.tel}`);
   L.push('',SIGN);return L.join('\n')}
 const SIGN='— 일당수첩 앱 (무료) · 시선인테리어필름\n인테리어 필름 시공 문의 010-9985-9426\n시공 사례 보기 👉 https://blog.naver.com/duke2678';
+const APP_VER=parseInt('__APPVER__')||0;let NEWVER=0;
 const APP_BASE='https://sisun1004.github.io/sisun-ildang/';
 function shareApp(os){const u=APP_BASE+(os==='iphone'?'iphone/':os==='android'?'android/':'download.html');const who=os==='iphone'?'아이폰용 ':os==='android'?'안드로이드용 ':'';
   shareText(`📒 [일당수첩] ${who}앱\n일한 날·현장·받을 돈을 달력으로 정리하고, 밀린 일당 청구 문자도 바로 보내요. (무료)\n\n👇 눌러서 설치\n${u}\n\n— 시선인테리어필름 (인테리어 필름 시공 010-9985-9426)`)}
@@ -539,7 +542,9 @@ let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add(
 try{const f=localStorage.getItem('sisun-ildang-fs');if(f&&f!=='m')document.documentElement.className=f}catch(e){}
 load();cleanEmpty();render();
 if(!CAP&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+function checkUpd(manual){return fetch(APP_BASE+'version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{NEWVER=num(j.v);if(NEWVER>APP_VER)render();if(manual)toast(NEWVER>APP_VER?'새 버전이 있어요. 맨 위 빨간 버튼을 누르세요':'지금 최신 버전이에요 (v'+APP_VER+')')}).catch(()=>{if(manual)toast('인터넷 연결을 확인해 주세요')})}
 if(CAP){
+  checkUpd();
   if(CAP.Preferences)CAP.Preferences.get({key:LS}).then(r=>{if(r&&r.value){const o=JSON.parse(r.value);if((o.upd||0)>(D.upd||0)){loadObj(o);try{localStorage.setItem(LS,r.value)}catch(e){}render()}}else if(D.work.length||Object.keys(D.sites).length)save()}).catch(()=>{});
   if(CAP.App)CAP.App.addListener('backButton',goBack);
 }

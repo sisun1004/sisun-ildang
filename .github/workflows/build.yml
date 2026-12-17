@@ -24,6 +24,8 @@ jobs:
           cp -r www/* _site/
           cp -r site/* _site/
           sed -i "s/__VER__/${{ github.run_number }}/" _site/sw.js
+          sed -i "s/__APPVER__/${{ github.run_number }}/" _site/index.html
+          echo '{"v":${{ github.run_number }}}' > _site/version.json
       - name: 안드로이드 설치 파일 가져오기
         uses: actions/download-artifact@v4
         with:
@@ -72,7 +74,9 @@ jobs:
         run: bash native/patch-android.sh ${{ github.run_number }}
 
       - name: 웹 파일 넣기
-        run: npx cap sync android
+        run: |
+          sed -i "s/__APPVER__/${{ github.run_number }}/" www/index.html
+          npx cap sync android
 
       - name: 앱 빌드 (AAB + APK)
         working-directory: android
