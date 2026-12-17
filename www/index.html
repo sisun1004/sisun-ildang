@@ -121,6 +121,15 @@ textarea{min-height:64px;resize:vertical}
 .ad .ic{font-size:1.4em;flex:none}.ad .tx{flex:1;min-width:0}.ad b{display:block;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ad small{display:block;font-size:.72em;color:#f3dfae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ad .go{flex:none;background:var(--gd);color:#1b1b1b;font-weight:800;font-size:.8em;border-radius:20px;padding:5px 11px}
 .maker .blog{display:inline-block;margin-top:6px;background:#0f7a5a;color:#fff;border-radius:20px;padding:5px 14px;text-decoration:none;font-weight:700}
+.wd.sun,.hol .n{color:#c0392b}
+.cd .hn{font-size:9px;color:#c0392b;padding-left:3px;white-space:nowrap;overflow:hidden;font-style:normal}
+.tabs.t4 button{padding:11px 2px;font-size:.88em}
+.crow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.crow .nm{flex:1;min-width:0;font-weight:700}.crow .nm small{display:block;font-weight:500;color:var(--sub);font-size:.75em}
+.crow .gs{flex:none;flex-wrap:nowrap;gap:4px}.crow .gs button{min-width:2.6em;padding:8px 2px;font-size:.8em;flex:none}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none}
 .brand{text-align:center;font-size:11px;letter-spacing:.18em;color:#a39d90;margin:14px 0 4px}
 .toast{position:fixed;left:50%;bottom:calc(30px + var(--sab));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:.85em;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 .toast.on{opacity:.93}
@@ -150,20 +159,23 @@ const WD='일월화수목금토';
 const dlabel=s=>{if(!s)return'';const d=new Date(s+'T00:00');return `${d.getMonth()+1}월 ${d.getDate()}일(${WD[d.getDay()]})`};
 const dshort=s=>{const d=new Date(s+'T00:00');return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
 const gtxt=g=>g==1?'1공수':g==.5?'반일':g+'공수';
+const HOL={'2025-01-01':'신정','2025-01-27':'임시공휴일','2025-01-28':'설날','2025-01-29':'설날','2025-01-30':'설날','2025-03-01':'삼일절','2025-03-03':'대체공휴일','2025-05-05':'어린이날','2025-05-06':'대체공휴일','2025-06-03':'대통령선거','2025-06-06':'현충일','2025-08-15':'광복절','2025-10-03':'개천절','2025-10-05':'추석','2025-10-06':'추석','2025-10-07':'추석','2025-10-08':'대체공휴일','2025-10-09':'한글날','2025-12-25':'성탄절',
+'2026-01-01':'신정','2026-02-16':'설날','2026-02-17':'설날','2026-02-18':'설날','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+'2027-01-01':'신정','2027-02-06':'설날','2027-02-07':'설날','2027-02-08':'설날','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
 const COL=['#1f5fa8','#c0392b','#138d75','#b9770e','#7d3c98','#0d4a3c','#d35400','#34495e','#a93226','#2e86c1'];
 const siteCol=s=>COL[(s&&s.ci!=null?s.ci:0)%COL.length];
 
 /* ---------- 데이터 ---------- */
 // sites:{id:{id,ci,name,company,boss,btel,addr,wage,tax,payday,memo,done,upd}}
 // work:[{id,sid,date,g,wage,extra,note}]  pays:[{id,sid,date,amt,memo}]  me:{name,tel,bank}
-const D={sites:{},work:[],pays:[],me:{},upd:0};
-const S={view:'home',tab:'cal',ym:today().slice(0,7),sel:today(),sid:null,pick:false,edit:null};
+const D={sites:{},work:[],pays:[],me:{},crew:{},cw:[],cpay:[],set:{},upd:0};
+const S={csel:today(),csite:'',mid:null,view:'home',tab:'cal',ym:today().slice(0,7),sel:today(),sid:null,pick:false,edit:null};
 const LS='sisun-ildang-v1';
 const CAP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor.Plugins:null;
 let prefT;
 function save(){D.upd=Date.now();const j=JSON.stringify(D);try{localStorage.setItem(LS,j)}catch(e){}
   if(CAP&&CAP.Preferences){clearTimeout(prefT);prefT=setTimeout(()=>CAP.Preferences.set({key:LS,value:j}).catch(()=>{}),300)}}
-function loadObj(o){if(!o)return;D.sites=o.sites||{};D.work=o.work||[];D.pays=o.pays||[];D.me=o.me||{};D.upd=o.upd||0;D.lastBackup=o.lastBackup||0}
+function loadObj(o){if(!o)return;D.sites=o.sites||{};D.work=o.work||[];D.pays=o.pays||[];D.me=o.me||{};D.crew=o.crew||{};D.cw=o.cw||[];D.cpay=o.cpay||[];D.set=o.set||{};D.upd=o.upd||0;D.lastBackup=o.lastBackup||0}
 function load(){try{loadObj(JSON.parse(localStorage.getItem(LS)||'null'))}catch(e){}}
 
 /* ---------- 계산 ---------- */
@@ -186,17 +198,19 @@ function render(){
   $('#back').hidden=S.view==='home';
   const t=$('#title');
   if(S.view==='home')t.innerHTML='<small>시선인테리어필름</small>일당<i>수첩</i>';
+  else if(S.view==='member')t.textContent=(D.crew[S.mid]?.name||'새 팀원')+' (팀원)';
   else t.textContent=D.sites[S.sid]?.name||'새 현장';
   renderFs();
   const app=$('#app');
   if(S.view==='site'){if(!D.sites[S.sid])return go('home');app.innerHTML=siteView()}
-  else app.innerHTML=S.tab==='cal'?homeCal():S.tab==='sites'?homeSites():homeMoney();
+  else if(S.view==='member'){if(!D.crew[S.mid]){S.view='home';return render()}app.innerHTML=memberView()}
+  else app.innerHTML=S.tab==='cal'?homeCal():S.tab==='sites'?homeSites():S.tab==='crew'?homeCrew():homeMoney();
   app.insertAdjacentHTML('beforeend',`<div class="maker"><b>시선인테리어필름</b> 일당수첩 · 무료 배포판<br>만든 곳: 시선인테리어필름 (인천)<br><a href="tel:01099859426">인테리어 필름 시공 문의 010-9985-9426</a><br><a class="blog" href="https://blog.naver.com/duke2678" target="_blank" rel="noopener" onclick="return openExt(this.href)">📷 시공 사례 보기 (네이버 블로그)</a></div><div class="brand">SISUN INTERIOR</div>`);
 }
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function go(v){if(v==='home')cleanEmpty();S.view=v;S.edit=null;render();window.scrollTo(0,0)}
-function goBack(){if(S.view==='site'){go('home')}else if(S.edit||S.pick){S.edit=null;S.pick=false;render()}else if(S.tab!=='cal'){S.tab='cal';render()}else if(CAP&&CAP.App)CAP.App.minimizeApp?CAP.App.minimizeApp():CAP.App.exitApp()}
-function tabs(){const due=allStat().due;return `<div class="tabs"><button class="${S.tab==='cal'?'on':''}" onclick="S.tab='cal';S.edit=null;render()">📅 달력</button><button class="${S.tab==='sites'?'on':''}" onclick="S.tab='sites';render()">🏗 현장</button><button class="${S.tab==='money'?'on':''}" onclick="S.tab='money';render()">💰 정산${due>0?' <span style="color:#e0a43a">●</span>':''}</button></div>`}
+function goBack(){if(S.view==='site'||S.view==='member'){go('home')}else if(S.edit||S.pick){S.edit=null;S.pick=false;render()}else if(S.tab!=='cal'){S.tab='cal';render()}else if(CAP&&CAP.App)CAP.App.minimizeApp?CAP.App.minimizeApp():CAP.App.exitApp()}
+function tabs(){const due=allStat().due;const b=(k,l)=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';S.edit=null;S.pick=false;render()">${l}</button>`;return `<div class="tabs t4">${b('cal','📅 달력')}${b('sites','🏗 현장')}${b('crew','👥 반장')}${b('money','💰 정산'+(due>0?' <span style="color:#e0a43a">●</span>':''))}</div>`}
 
 /* ---------- 달력 ---------- */
 function dayMap(){const m={};D.work.forEach(e=>{(m[e.date]=m[e.date]||[]).push(e)});return m}
@@ -220,7 +234,7 @@ function homeCal(){
   const od=overdue();if(od.length)h+=`<div class="card" style="border:1.5px solid var(--red);background:#fff5f3"><h2 style="color:var(--red)">⚠ 약속한 날이 지났는데 못 받은 돈</h2><div class="tbl">`+od.map(s=>`<div class="l" onclick="openSite('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name||'현장')}</b><br><small>${dlabel(s.dueDate)} 약속${s.boss?' · '+esc(s.boss):''}</small></span><span class="minus">${won(stat(s.id).due)}</span></div>`).join('')+`</div><p class="hint">먼저 현장에 들어가서 <b>청구 문자</b>를 보내 두세요. 그래도 안 주면 고용노동부에 상담할 수 있어요. 이 앱의 일한 날 기록과 보낸 청구 문자가 증거가 돼요.</p><a class="tel" style="color:var(--red);border-color:var(--red)" href="tel:1350">📞 고용노동부 상담 1350</a></div>`;
   const act=Object.values(D.sites).filter(s=>!s.done);
   if(!Object.keys(D.sites).length)h+=`<div class="card guide"><h2>👋 처음 쓰시나요?</h2><ol><li><b>🏗 현장</b>에서 일하러 가는 현장과 일당을 등록하세요</li><li>일한 날 달력에서 날짜를 누르고 <b>＋ 일한 현장 추가</b>를 누르세요</li><li>돈을 받으면 현장에서 <b>받은 돈</b>을 적으세요. 받을 돈이 자동 계산돼요</li></ol></div>`;
-  if(D.work.length>=10&&(!D.lastBackup||Date.now()-D.lastBackup>30*864e5))h+=`<div class="card" style="padding:10px 14px;font-size:.88em;display:flex;gap:10px;align-items:center"><span>📦</span><span style="flex:1">기록이 쌓였어요. 폰 분실에 대비해 <b>백업</b>을 해 두세요.</span><button class="mini" onclick="S.tab='money';render();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)">백업하기</button></div>`;
+  if((D.work.length+D.cw.length)>=10&&(!D.lastBackup||Date.now()-D.lastBackup>30*864e5))h+=`<div class="card" style="padding:10px 14px;font-size:.88em;display:flex;gap:10px;align-items:center"><span>📦</span><span style="flex:1">기록이 쌓였어요. 폰 분실에 대비해 <b>백업</b>을 해 두세요.</span><button class="mini" onclick="S.tab='money';render();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)">백업하기</button></div>`;
   // 오늘 출근 버튼
   const ls=lastSite(),td=today(),todayE=D.work.filter(e=>e.date===td);
   if(todayE.length)h+=`<button class="quick done" onclick="S.sel='${td}';S.ym='${td.slice(0,7)}';render()"><span class="ic">✅</span><span>오늘 출근 기록됨<small>${esc(todayE.map(e=>D.sites[e.sid]?.name||'현장').join(', '))} · ${won(todayE.reduce((a,e)=>a+eAmt(e),0))}</small></span></button>`;
@@ -229,7 +243,7 @@ function homeCal(){
   h+=`<div class="card cal"><div class="calh"><button onclick="moveM(-1)" aria-label="이전 달">‹</button><span><b>${y}년 ${mo}월</b><button class="tdb" onclick="goToday()">오늘</button></span><button onclick="moveM(1)" aria-label="다음 달">›</button></div><div class="calg">`+[...WD].map((w,i)=>`<div class="wd ${i==0?'sun':i==6?'sat':''}">${w}</div>`).join('');
   for(let i=0;i<first;i++)h+='<div></div>';
   for(let dd=1;dd<=dim;dd++){const ds=`${S.ym}-${String(dd).padStart(2,'0')}`,list=m[ds]||[],wd=(first+dd-1)%7;
-    h+=`<button class="cd ${list.length?'w':''} ${ds===td?'td':''} ${ds===S.sel?'sel':''} ${wd==0?'sun':wd==6?'sat':''}" onclick="S.sel='${ds}';S.pick=false;S.edit=null;render()"><span class="n">${dd}</span>`+list.slice(0,2).map(e=>{const s=D.sites[e.sid];return `<i style="background:${siteCol(s)}">${esc((s?.name||'현장').slice(0,4))}${num(e.g)!==1?' '+fmtG(e.g):''}</i>`}).join('')+(list.length>2?`<em>+${list.length-2}</em>`:'')+`</button>`}
+    h+=`<button class="cd ${list.length?'w':''} ${ds===td?'td':''} ${ds===S.sel?'sel':''} ${wd==0?'sun':wd==6?'sat':''} ${HOL[ds]?'hol':''}" onclick="S.sel='${ds}';S.pick=false;S.edit=null;render()"><span class="n">${dd}</span>`+(HOL[ds]&&list.length<2?`<em class="hn">${HOL[ds]}</em>`:'')+list.slice(0,2).map(e=>{const s=D.sites[e.sid];return `<i style="background:${siteCol(s)}">${esc((s?.name||'현장').slice(0,4))}${num(e.g)!==1?' '+fmtG(e.g):''}</i>`}).join('')+(list.length>2?`<em>+${list.length-2}</em>`:'')+`</button>`}
   h+='</div></div>';
   h+=dayPanel(m[S.sel]||[]);
   const M=monthStat(S.ym);
@@ -237,7 +251,7 @@ function homeCal(){
   return h;
 }
 function dayPanel(list){
-  const ds=S.sel;let h=`<div class="card"><h2>📋 ${dlabel(ds)}<span class="r">${list.length?won(list.reduce((a,e)=>a+eAmt(e),0)):''}</span></h2>`;
+  const ds=S.sel;let h=`<div class="card"><h2>📋 ${dlabel(ds)}${HOL[ds]?` <small style="color:var(--red);font-size:.75em">🎌 ${HOL[ds]}</small>`:''}<span class="r">${list.length?won(list.reduce((a,e)=>a+eAmt(e),0)):''}</span></h2>`;
   if(!list.length&&!S.edit&&!S.pick)h+=`<div class="empty" style="padding:6px">이 날은 일한 기록이 없어요</div>`;
   list.forEach(e=>{const s=D.sites[e.sid];if(S.edit===e.id){h+=editBox(e);return}
     h+=`<button class="ent" onclick="S.edit='${e.id}';S.pick=false;rerender()"><span class="dot" style="background:${siteCol(s)}"></span><span class="nm"><b>${esc(s?.name||'삭제된 현장')}</b><small>${gtxt(num(e.g||1))} · 일당 ${comma(e.wage)}${num(e.extra)?` · 추가 ${comma(e.extra)}`:''}${eCost(e)?` · 경비 ${comma(e.cost)}`:''}${e.tin||e.tout?` · ${esc(e.tin||'?')}~${esc(e.tout||'?')}`:''}${e.note?' · '+esc(e.note):''}</small></span><span class="amt">${won(eAmt(e))}</span></button>`});
@@ -270,7 +284,7 @@ function isEmptySite(s){return s&&!String(s.name||'').trim()&&!num(s.wage)&&!D.w
 function cleanEmpty(){let ch=false;Object.values(D.sites).forEach(s=>{if(isEmptySite(s)){delete D.sites[s.id];ch=true}});if(ch)save()}
 function homeSites(){
   const list=Object.values(D.sites).sort((a,b)=>(b.upd||0)-(a.upd||0));
-  let h=tabs()+`<button class="btn gold" style="margin:0 0 4px" onclick="newSite()">＋ 새 현장 등록</button>`;
+  let h=adBar()+tabs()+`<button class="btn gold" style="margin:0 0 4px" onclick="newSite()">＋ 새 현장 등록</button>`;
   if(!list.length)h+=`<div class="card empty" style="margin-top:12px">등록된 현장이 없어요.</div>`;
   const act=list.filter(s=>!s.done),dn=list.filter(s=>s.done);
   [[act,'🔨 일하는 중 '+act.length+'곳'],[dn,'✅ 끝난 현장 '+dn.length+'곳']].forEach(([arr,lb])=>{if(!arr.length)return;h+=`<div class="grp">${lb}</div>`;
@@ -350,9 +364,73 @@ function addPay(memo,amt){D.pays.push({id:nid(),sid:S.sid,date:today(),amt,memo}
 function setP(id,k,v){const p=D.pays.find(x=>x.id===id);p[k]=k==='amt'?num(v):v;save();refreshSum()}
 function delPay(id){if(!confirm('이 입금 기록을 지울까요?'))return;D.pays=D.pays.filter(p=>p.id!==id);save();rerender()}
 
+/* ---------- 반장 모드 ---------- */
+// crew:{id:{id,name,tel,wage,bank,memo,done}}  cw:[{id,mid,sid,date,g,wage}]  cpay:[{id,mid,date,amt,memo}]
+const mWork=mid=>D.cw.filter(e=>e.mid===mid).sort((a,b)=>a.date.localeCompare(b.date));
+const cAmt=e=>num(e.wage)*num(e.g||1);
+function mStat(mid,ym){let w=mWork(mid);if(ym)w=w.filter(e=>e.date.startsWith(ym));const gross=w.reduce((a,e)=>a+cAmt(e),0);
+  const pd=D.cpay.filter(p=>p.mid===mid&&(!ym||(p.date||'').startsWith(ym))).reduce((a,p)=>a+num(p.amt),0);
+  const all=mWork(mid).reduce((a,e)=>a+cAmt(e),0),allPd=D.cpay.filter(p=>p.mid===mid).reduce((a,p)=>a+num(p.amt),0);
+  return{days:new Set(w.map(e=>e.date)).size,g:w.reduce((a,e)=>a+num(e.g||1),0),gross,paid:pd,due:all-allPd}}
+function moveCD(k){const d=new Date(S.csel+'T00:00');d.setDate(d.getDate()+k);S.csel=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;rerender()}
+function homeCrew(){
+  const ms=Object.values(D.crew).sort((a,b)=>(a.done?1:0)-(b.done?1:0)||String(a.name).localeCompare(String(b.name)));const act=ms.filter(m=>!m.done);
+  let h=adBar()+tabs();
+  if(!ms.length)return h+`<div class="card guide"><h2>👥 반장 모드</h2><p style="margin:0 0 6px">팀원을 데리고 다니시나요? 팀원별로 <b>나온 날</b>과 <b>줄 돈</b>을 한 번에 관리해요.</p><ol><li>아래에서 팀원 이름과 일당을 등록하세요</li><li>매일 출근한 사람만 눌러서 체크하세요</li><li>돈을 주면 팀원 화면에서 <b>준 돈</b>을 적으세요</li></ol><button class="btn gold" onclick="newMember()">＋ 팀원 등록하기</button></div>`;
+  const ds=S.csel,acts=Object.values(D.sites).filter(s=>!s.done);
+  h+=`<div class="card"><div class="calh"><button onclick="moveCD(-1)" aria-label="전날">‹</button><span><b>${dlabel(ds)}</b>${HOL[ds]?` <small style="color:var(--red)">${HOL[ds]}</small>`:''}${ds!==today()?`<button class="tdb" style="border:0;background:#eceae4;border-radius:10px;padding:6px 10px;margin-left:6px;font-size:.75em;font-weight:700" onclick="S.csel=today();rerender()">오늘</button>`:''}</span><button onclick="moveCD(1)" aria-label="다음날">›</button></div>
+  <h2 style="margin-top:4px">✅ 출근 체크 <small style="font-weight:500;color:var(--sub);font-size:.72em">나온 사람만 누르세요</small></h2>`;
+  if(acts.length)h+=`<select style="margin-bottom:6px" onchange="S.csite=this.value"><option value="">현장 선택 (안 해도 돼요)</option>${acts.map(s=>`<option value="${s.id}" ${S.csite===s.id?'selected':''}>${esc(s.name||'현장')}</option>`).join('')}</select>`;
+  h+=`<div>`+act.map(m=>{const e=D.cw.find(x=>x.mid===m.id&&x.date===ds),g=e?num(e.g):0;
+    return `<div class="crow"><span class="nm">${esc(m.name||'이름 없음')}<small>${e?won(cAmt(e))+(e.sid&&D.sites[e.sid]?' · '+esc(D.sites[e.sid].name):''):'일당 '+comma(m.wage)}</small></span><span class="gs">${[[0,'쉼'],[.5,'반'],[1,'1'],[1.5,'1.5']].map(([v,l])=>`<button class="${g===v?'on':''}" onclick="setCw('${m.id}',${v})">${l}</button>`).join('')}</span></div>`}).join('')+`</div>`;
+  const dayL=D.cw.filter(e=>e.date===ds);if(dayL.length)h+=`<p class="hint">이 날 ${new Set(dayL.map(e=>e.mid)).size}명 · ${fmtG(dayL.reduce((a,e)=>a+num(e.g),0))}공수 · <b>${won(dayL.reduce((a,e)=>a+cAmt(e),0))}</b></p>`;
+  h+=`</div>`;
+  const ym=ds.slice(0,7);let tg=0,td2=0,tdue=0;
+  h+=`<div class="card"><h2>💰 팀원별 줄 돈 <span class="r" style="font-size:.7em;color:var(--sub)">${+ym.slice(5)}월 기준</span></h2><div class="tbl">`+ms.map(m=>{const t=mStat(m.id,ym);tg+=t.gross;tdue+=Math.max(0,t.due);
+    return `<div class="l" onclick="openMember('${m.id}')" style="cursor:pointer;${m.done?'opacity:.55':''}"><span><b>${esc(m.name||'이름 없음')}</b>${m.done?' <small>(쉬는 팀원)</small>':''}<br><small>${+ym.slice(5)}월 ${t.days}일 · ${fmtG(t.g)}공수 · ${won(t.gross)}</small></span><span class="${t.due>0?'due':''}">${t.due>0?'줄 돈<br>'+won(t.due):'정산 끝'}</span></div>`}).join('')+
+    `<div class="l t"><span>${+ym.slice(5)}월 팀 인건비 합계</span><span>${won(tg)}</span></div><div class="l"><span>아직 안 준 돈 (전체)</span><span class="due">${won(tdue)}</span></div></div>
+    <button class="btn" onclick="shareText(teamText('${ym}'))">📤 ${+ym.slice(5)}월 팀 인건비 정리 보내기</button><p class="hint" style="text-align:center">소장님·사장님께 팀 인건비를 청구할 때 쓰세요</p></div>`;
+  h+=`<button class="btn gold" onclick="newMember()">＋ 팀원 등록</button>`;
+  return h}
+function setCw(mid,g){const ds=S.csel,i=D.cw.findIndex(x=>x.mid===mid&&x.date===ds),m=D.crew[mid];
+  if(!g){if(i>=0)D.cw.splice(i,1)}else if(i>=0){D.cw[i].g=g;if(S.csite)D.cw[i].sid=S.csite}else D.cw.push({id:nid(),mid,sid:S.csite||'',date:ds,g,wage:num(m.wage)});save();rerender()}
+function newMember(){const id=nid();const last=Object.values(D.crew).slice(-1)[0];D.crew[id]={id,name:'',tel:'',wage:last?num(last.wage):0,bank:'',memo:'',done:false};save();S.mid=id;go('member');setTimeout(()=>$('#mName')?.focus(),60)}
+function openMember(id){S.mid=id;go('member')}
+function setM(k,v){const m=D.crew[S.mid];m[k]=k==='wage'?num(v):v;save();if(k==='name')$('#title').textContent=(v||'새 팀원')+' (팀원)';if(k==='tel'){const a=$('#mTel');if(a){a.hidden=!v;a.href='tel:'+String(v).replace(/[^\d+]/g,'')}}}
+function memberView(){const m=D.crew[S.mid],t=mStat(m.id),w=mWork(m.id).reverse(),ps=D.cpay.filter(p=>p.mid===m.id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  let h=`<div class="card"><h2>👷 팀원 정보</h2><label class="f">이름</label><input id="mName" value="${esc(m.name)}" placeholder="예) 김철수" oninput="setM('name',this.value)">
+  <div class="grid2"><div><label class="f">연락처</label><input inputmode="tel" value="${esc(m.tel)}" placeholder="010-0000-0000" oninput="setM('tel',this.value)"></div><div><label class="f">일당 (1공수)</label><input class="money" inputmode="numeric" value="${comma(m.wage)}" placeholder="0" oninput="setM('wage',this.value)" onblur="this.value=comma(num(this.value))"></div></div>
+  <a class="tel" id="mTel" ${m.tel?'':'hidden'} href="tel:${esc(String(m.tel||'').replace(/[^\d+]/g,''))}">📞 전화하기</a>
+  <label class="f">입금 계좌</label><input value="${esc(m.bank)}" placeholder="예) 농협 123-4567-8901-23" oninput="setM('bank',this.value)">
+  <p class="hint">일당을 바꿔도 이미 체크한 날 금액은 그대로예요.</p></div>
+  <div class="sum"><div class="l"><span>나온 날</span><span>${t.days}일 (${fmtG(t.g)}공수)</span></div><div class="l"><span>인건비 합계</span><span>${won(t.gross)}</span></div><div class="l"><span>− 준 돈</span><span>${won(t.paid)}</span></div><hr><div class="bigr"><span>줄 돈</span><span>${won(t.due)}</span></div></div>
+  <div class="card"><h2>💵 준 돈</h2><div class="chips"><button onclick="addCpay(0)">＋ 일부 줌</button><button onclick="addCpay(${Math.max(0,t.due)})">＋ 남은 돈 전부 줌</button></div>`;
+  ps.forEach(p=>{h+=`<div class="item"><button class="x" onclick="delCpay('${p.id}')" aria-label="삭제">✕</button><div class="g3" style="grid-template-columns:1fr 1fr"><div><small>준 날</small><input type="date" value="${esc(p.date)}" onchange="setCp('${p.id}','date',this.value)"></div><div><small>금액</small><input class="money" inputmode="numeric" value="${comma(p.amt)}" placeholder="0" oninput="setCp('${p.id}','amt',this.value)" onblur="this.value=comma(num(this.value))"></div></div></div>`});
+  if(!ps.length)h+=`<p class="hint" style="margin:0">아직 준 돈이 없어요.</p>`;
+  h+=`</div><div class="card"><h2>📅 나온 날<span class="r">${w.length}건</span></h2><div class="tbl">`+(w.length?w.map(e=>`<div class="l"><span>${dlabel(e.date)} <small>${gtxt(num(e.g))}${e.sid&&D.sites[e.sid]?' · '+esc(D.sites[e.sid].name):''}</small></span><span>${won(cAmt(e))} <button class="mini r" onclick="delCw('${e.id}')">✕</button></span></div>`).join(''):`<div class="empty" style="padding:6px">👥 반장 탭에서 출근 체크를 하세요</div>`)+`</div></div>
+  <button class="btn gold" onclick="shareText(memberText('${m.id}'))">📤 정산 내역 보내기 (전체)</button>
+  <button class="btn line" onclick="shareText(memberText('${m.id}',today().slice(0,7)))">📤 이번 달만 보내기</button>
+  <p class="hint" style="text-align:center">팀원에게 나온 날·금액·준 돈을 정리해서 보내요</p>
+  <button class="btn line" onclick="D.crew[S.mid].done=!D.crew[S.mid].done;save();render()">${m.done?'↩ 다시 같이 일하는 팀원으로':'💤 쉬는 팀원으로 (출근 체크에서 숨김)'}</button>
+  <button class="btn del" onclick="delMember()">이 팀원 삭제</button>`;
+  return h}
+function addCpay(amt){D.cpay.push({id:nid(),mid:S.mid,date:today(),amt,memo:''});save();rerender();if(amt)toast(won(amt)+' 준 걸로 적었어요');else setTimeout(()=>{const l=[...document.querySelectorAll('.item .money')].pop();l&&l.focus()},50)}
+function setCp(id,k,v){const p=D.cpay.find(x=>x.id===id);p[k]=k==='amt'?num(v):v;save()}
+function delCpay(id){if(!confirm('이 기록을 지울까요?'))return;D.cpay=D.cpay.filter(p=>p.id!==id);save();rerender()}
+function delCw(id){if(!confirm('이 날 기록을 지울까요?'))return;D.cw=D.cw.filter(e=>e.id!==id);save();rerender()}
+function delMember(){const m=D.crew[S.mid];if(!confirm(`'${m.name||'이름 없음'}' 팀원을 지울까요?\n나온 날과 준 돈 기록도 함께 지워져요.`))return;delete D.crew[S.mid];D.cw=D.cw.filter(e=>e.mid!==S.mid);D.cpay=D.cpay.filter(p=>p.mid!==S.mid);save();S.tab='crew';go('home')}
+function memberText(mid,ym){const m=D.crew[mid];let w=mWork(mid);if(ym)w=w.filter(e=>e.date.startsWith(ym));const t=mStat(mid,ym),all=mStat(mid);
+  const L=[`[${ym?+ym.slice(5)+'월 ':''}일당 정산] ${m.name||''}님`,`나온 날: ${t.days}일 (${fmtG(t.g)}공수)`,''];
+  w.forEach(e=>L.push(`- ${dshort(e.date)} ${gtxt(num(e.g))} ${won(cAmt(e))}${e.sid&&D.sites[e.sid]?' ('+D.sites[e.sid].name+')':''}`));
+  L.push('',`인건비: ${won(t.gross)}`,`준 돈: ${won(t.paid)}`,`▶ 남은 돈 (전체): ${won(all.due)}`);
+  if(D.me.name)L.push('',`반장: ${D.me.name}${D.me.tel?' '+D.me.tel:''}`);L.push('',SIGN);return L.join('\n')}
+function teamText(ym){const ms=Object.values(D.crew);const L=[`[${+ym.slice(0,4)}년 ${+ym.slice(5)}월 팀 인건비]${D.me.name?' 반장 '+D.me.name:''}`,''];let tot=0,tg=0;
+  ms.forEach(m=>{const t=mStat(m.id,ym);if(!t.days)return;tot+=t.gross;tg+=t.g;L.push(`- ${m.name||'이름 없음'}: ${t.days}일 ${fmtG(t.g)}공수 ${won(t.gross)}`)});
+  L.push('',`총 ${fmtG(tg)}공수 · ▶ 합계 ${won(tot)}`);if(D.me.bank)L.push('',`입금 계좌: ${D.me.bank}`);if(D.me.tel)L.push(`연락처: ${D.me.tel}`);L.push('',SIGN);return L.join('\n')}
+
 /* ---------- 정산 ---------- */
 function homeMoney(){
-  const A=allStat();let h=tabs();
+  const A=allStat();let h=adBar()+tabs();
   h+=`<div class="sum"><div class="l"><span>총 일한 날</span><span>${A.days}일 (${fmtG(A.g)}공수)</span></div><div class="l"><span>총 인건비</span><span>${won(A.gross)}</span></div>${A.tax?`<div class="l"><span>− 세금 공제</span><span>${won(A.tax)}</span></div>`:''}<div class="l"><span>− 받은 돈</span><span>${won(A.rv)}</span></div><hr><div class="bigr"><span>받을 돈</span><span>${won(A.due)}</span></div></div>`;
   const dueL=Object.values(D.sites).map(s=>({s,t:stat(s.id)})).filter(x=>x.t.due>0).sort((a,b)=>b.t.due-a.t.due);
   h+=`<div class="card"><h2>⏳ 아직 못 받은 돈</h2>`;
@@ -371,7 +449,12 @@ function homeMoney(){
   <div class="grid2"><div><label class="f">이름</label><input value="${esc(D.me.name)}" placeholder="홍길동" oninput="D.me.name=this.value;save()"></div><div><label class="f">연락처</label><input inputmode="tel" value="${esc(D.me.tel)}" placeholder="010-0000-0000" oninput="D.me.tel=this.value;save()"></div></div>
   <label class="f">입금 받을 계좌</label><input value="${esc(D.me.bank)}" placeholder="예) 국민 123456-78-901234 홍길동" oninput="D.me.bank=this.value;save()">
   <p class="hint">이 정보는 이 폰에만 저장돼요.</p></div>`;
-  h+=`<div class="card"><h2>📦 데이터 백업</h2><p class="hint" style="margin-top:0">폰을 바꾸기 전에 백업 코드를 보내 두세요 (카톡 나에게 보내기 등).<br>${D.lastBackup?'마지막 백업: '+Math.floor((Date.now()-D.lastBackup)/864e5)+'일 전':'<b style="color:var(--red)">아직 백업한 적이 없어요</b>'}</p><div class="row2"><button class="btn line" onclick="shareText(backupCode(),'백업 코드를 복사했어요')">백업 코드 보내기</button><button class="btn line" onclick="restore()">백업 불러오기</button></div></div>`;
+  h+=remindCard();
+  h+=`<div class="card"><h2>📦 데이터 백업</h2><p class="hint" style="margin-top:0">폰을 바꾸거나 잃어버려도 기록이 남게, <b>백업 파일</b>을 카톡 '나와의 채팅'이나 구글 드라이브에 보내 두세요.<br>${D.lastBackup?'마지막 백업: '+Math.floor((Date.now()-D.lastBackup)/864e5)+'일 전':'<b style="color:var(--red)">아직 백업한 적이 없어요</b>'}</p>
+  <button class="btn gold" onclick="backupFile()">💾 백업 파일 만들어 보내기</button>
+  <button class="btn line" onclick="$('#bkIn').click()">📂 백업 파일 불러오기</button>
+  <input type="file" id="bkIn" accept=".json,.txt,application/json,text/plain" hidden onchange="restoreFile(this)">
+  <p class="hint" style="text-align:center;margin-top:10px">파일이 안 될 때: <a href="#" onclick="shareText(backupCode(),'백업 코드를 복사했어요');return false">코드로 보내기</a> · <a href="#" onclick="restore();return false">코드 붙여넣기</a></p></div>`;
   h+=`<div class="card"><h2>📤 앱 공유하기</h2><p class="hint" style="margin-top:0">동료에게 링크를 보내면, 누르기만 하면 설치 화면이 열려요.</p><button class="btn" onclick="shareApp('')">앱 링크 보내기 (자동 구분)</button><div class="row2" style="margin-top:8px"><button class="btn line" onclick="shareApp('iphone')">🍎 아이폰용</button><button class="btn line" onclick="shareApp('android')">🤖 안드로이드용</button></div></div>`;
   return h;
 }
@@ -388,12 +471,35 @@ function benefitCard(){if(!D.work.length)return'';const td=today();
   <p class="hint">이 앱에 적은 날만 세요. 실제로는 업체가 고용보험·퇴직공제를 신고한 날 기준이라 다를 수 있어요. 정확한 건 아래에서 확인하세요.</p>
   <div class="row2"><a class="tel" href="tel:1350" style="justify-content:center">📞 고용센터</a><a class="tel" href="tel:16661133" style="justify-content:center">📞 퇴직공제회</a></div></div>`;
   return h}
+function remindCard(){const on=!!D.set.rem,t=D.set.remT||'19:00';
+  if(!CAP)return `<div class="card"><h2>⏰ 기록 알림</h2><p class="hint" style="margin:0">매일 저녁 "오늘 일한 거 적으셨나요?" 알림은 <b>안드로이드 앱</b>에서만 돼요. 아이폰은 휴대폰 '미리 알림' 앱에 매일 반복으로 걸어 두세요.</p></div>`;
+  return `<div class="card"><h2>⏰ 기록 알림</h2><div class="sw"><span>매일 정해진 시간에<br><small style="color:var(--sub)">"오늘 일한 거 적으셨나요?" 알림</small></span><input type="checkbox" ${on?'checked':''} onchange="setRemind(this.checked,D.set.remT||'19:00')"></div>
+  ${on?`<label class="f">알림 시간</label><input type="time" value="${t}" onchange="setRemind(true,this.value)">`:''}</div>`}
+async function setRemind(on,t){const LN=CAP&&CAP.LocalNotifications;if(!LN)return toast('이 버전에서는 알림을 쓸 수 없어요. 앱을 새로 받아 주세요');
+  try{await LN.cancel({notifications:[{id:1}]}).catch(()=>{});
+    if(on){const p=await LN.requestPermissions();if(p.display!=='granted'){D.set.rem=false;save();render();return alert('알림이 꺼져 있어요. 휴대폰 설정 → 애플리케이션 → 일당수첩 → 알림을 켜 주세요')}
+      const [hh,mm]=String(t||'19:00').split(':').map(Number);
+      await LN.schedule({notifications:[{id:1,title:'일당수첩',body:'오늘 일한 거 적으셨나요? 눌러서 바로 기록하세요 ✍',schedule:{on:{hour:hh,minute:mm},allowWhileIdle:true}}]});
+      toast(`매일 ${hh}시${mm?' '+mm+'분':''}에 알려 드릴게요`)}else toast('알림을 껐어요')
+    D.set.rem=on;D.set.remT=t;save();render()}catch(e){alert('알림 설정이 안 됐어요: '+(e.message||e))}}
+function backupObj(){D.lastBackup=Date.now();save();return Object.assign({app:'sisun-ildang',ver:2},D)}
+async function backupFile(){const json=JSON.stringify(backupObj()),name=`일당수첩-백업-${today()}.json`;
+  try{if(CAP&&CAP.Filesystem&&CAP.Share){const r=await CAP.Filesystem.writeFile({path:name,data:json,directory:'CACHE',encoding:'utf8'});
+      await CAP.Share.share({title:'일당수첩 백업',text:'일당수첩 백업 파일 ('+today()+')',files:[r.uri],dialogTitle:'백업 파일 보낼 곳 (카톡 나와의 채팅 등)'});render();return}}
+  catch(e){if(e&&/cancel/i.test(e.message||'')){render();return}}
+  try{const f=new File([json],name,{type:'application/json'});if(!CAP&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'일당수첩 백업'});render();return}}catch(e){if(e&&e.name==='AbortError'){render();return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('백업 파일을 저장했어요 (다운로드 폴더)');render()}
+  catch(e){shareText(backupCode(),'파일 저장이 안 돼서 백업 코드를 복사했어요')}}
+function restoreFile(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{mergeBackup(JSON.parse(String(r.result).trim().replace(/^SISUNILDANG:/,'')))}catch(e){alert('일당수첩 백업 파일이 아니에요. 다시 확인해 주세요')}};r.readAsText(f)}
+function mergeBackup(o){if(!o||typeof o.sites!=='object'||!Array.isArray(o.work))throw 0;
+  if(!confirm('백업을 불러오면 지금 기록과 합쳐져요. 계속할까요?'))return;
+  Object.assign(D.sites,o.sites);Object.assign(D.crew,o.crew||{});
+  const mg=(k)=>{const ids=new Set(D[k].map(x=>x.id));(o[k]||[]).forEach(x=>{if(!ids.has(x.id))D[k].push(x)})};['work','pays','cw','cpay'].forEach(mg);
+  if(o.me&&!D.me.name)D.me=o.me;save();toast('백업을 불러왔어요');render()}
 function backupCode(){D.lastBackup=Date.now();save();return 'SISUNILDANG:'+JSON.stringify(D)}
 function restore(){const t=prompt('복사해 둔 백업 코드를 붙여넣어 주세요');if(!t)return;
-  try{const o=JSON.parse(t.trim().replace(/^SISUNILDANG:/,''));if(!o||typeof o.sites!=='object'||!Array.isArray(o.work))throw 0;
-    if(!confirm('백업을 불러오면 지금 기록과 합쳐져요. 계속할까요?'))return;
-    Object.assign(D.sites,o.sites);const wi=new Set(D.work.map(e=>e.id)),pi=new Set(D.pays.map(p=>p.id));
-    o.work.forEach(e=>{if(!wi.has(e.id))D.work.push(e)});(o.pays||[]).forEach(p=>{if(!pi.has(p.id))D.pays.push(p)});if(o.me&&!D.me.name)D.me=o.me;save();toast('백업을 불러왔어요');render()}
+  try{mergeBackup(JSON.parse(t.trim().replace(/^SISUNILDANG:/,'')))}
   catch(e){alert('백업 코드가 올바르지 않아요. 처음부터 끝까지 전부 복사했는지 확인해 주세요')}}
 
 /* ---------- 청구 문자 ---------- */
