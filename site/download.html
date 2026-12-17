@@ -98,15 +98,24 @@ footer b{color:var(--g1);font-size:15px}footer a{color:var(--g1);font-weight:700
     <a class="other" href="android/">안드로이드이신가요? →</a>
   </div>
 
+  <div class="card" id="qr">
+    <h3>📷 폰 카메라로 찍어서 설치</h3>
+    <div style="display:flex;gap:12px;text-align:center">
+      <div style="flex:1"><img src="icons/qr-android.png" alt="안드로이드 QR" style="width:100%;max-width:170px"><br><b>🤖 안드로이드</b></div>
+      <div style="flex:1"><img src="icons/qr-iphone.png" alt="아이폰 QR" style="width:100%;max-width:170px"><br><b>🍎 아이폰</b></div>
+    </div>
+    <a class="other" href="flyer.html">🖨 현장에 붙일 전단지 (A4 인쇄) →</a>
+  </div>
+
   <div class="card">
     <h3>📒 이런 걸 해 줘요</h3>
     <div class="feat">
       <div><b>📅</b><strong>달력</strong>에 일한 날·현장 기록</div>
       <div><b>💰</b><strong>받은 돈·받을 돈</strong> 자동 계산</div>
       <div><b>💬</b>밀린 일당 <strong>청구 문자</strong> 바로 보내기</div>
-      <div><b>⏰</b>약속한 날 지난 돈 <strong>알림</strong></div>
-      <div><b>🏗</b>현장별 <strong>책임자·연락처</strong> 정리</div>
-      <div><b>🧾</b>연도별 합계 <strong>종합소득세</strong> 참고</div>
+      <div><b>⏰</b>약속한 날 지난 돈 <strong>알림</strong> · 노동부 상담 연결</div>
+      <div><b>🧰</b><strong>퇴직공제·실업급여</strong> 받을 수 있는지 체크</div>
+      <div><b>⛽</b>기름값·밥값 <strong>경비</strong> 빼고 남는 돈</div>
     </div>
     <p class="sub" style="margin-top:14px">기록은 내 폰에만 저장돼요. 가입 없이 바로 써요.</p>
   </div>
@@ -120,6 +129,7 @@ const show=FORCE||(ios?'ios':and?'android':'');
 const $=id=>document.getElementById(id);
 if(show==='ios'){$('android').classList.add('hide')}
 if(show==='android'){$('iphone').classList.add('hide')}
+if(show){$('qr').classList.add('hide')}
 if(!show){$('android').querySelector('.other').classList.add('hide');$('iphone').querySelector('.other').classList.add('hide')}
 if(inApp){$('inapp').classList.remove('hide');$('inappBr').textContent=ios?'Safari':'크롬';$('inappWhere').textContent=ios?'Safari로 열기':'다른 브라우저로 열기';
   const k=$('kakaoOpen');if(/KAKAOTALK/i.test(ua))k.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);else k.classList.add('hide')}
