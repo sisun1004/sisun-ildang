@@ -418,7 +418,7 @@ const SIGN='— 일당수첩 앱 (무료) · 시선인테리어필름\n인테리
 const APP_BASE='https://sisun1004.github.io/sisun-ildang/';
 function shareApp(os){const u=APP_BASE+(os==='iphone'?'iphone/':os==='android'?'android/':'download.html');const who=os==='iphone'?'아이폰용 ':os==='android'?'안드로이드용 ':'';
   shareText(`📒 [일당수첩] ${who}앱\n일한 날·현장·받을 돈을 달력으로 정리하고, 밀린 일당 청구 문자도 바로 보내요. (무료)\n\n👇 눌러서 설치\n${u}\n\n— 시선인테리어필름 (인테리어 필름 시공 010-9985-9426)`)}
-function openExt(u){if(CAP&&CAP.Browser){CAP.Browser.open({url:u}).catch(()=>location.href=u);return false}return true}
+function openExt(u){if(CAP){if(CAP.Browser)CAP.Browser.open({url:u}).catch(()=>{location.href=u});else location.href=u;return false}return true}
 async function shareText(t,msg){
   if(CAP&&CAP.Share){try{await CAP.Share.share({text:t,dialogTitle:'보낼 곳을 고르세요 (카카오톡·문자 등)'});return}catch(e){if(e&&/cancel/i.test(e.message||''))return}}
   if(!CAP&&navigator.share&&!msg){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
