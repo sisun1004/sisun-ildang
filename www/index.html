@@ -163,6 +163,7 @@ function loadObj(o){if(!o)return;D.sites=o.sites||{};D.work=o.work||[];D.pays=o.
 function load(){try{loadObj(JSON.parse(localStorage.getItem(LS)||'null'))}catch(e){}}
 
 /* ---------- 계산 ---------- */
+const eCost=e=>num(e.cost);
 const eAmt=e=>num(e.wage)*num(e.g||1)+num(e.extra);
 const siteWork=sid=>D.work.filter(e=>e.sid===sid).sort((a,b)=>a.date.localeCompare(b.date));
 const sitePays=sid=>D.pays.filter(p=>p.sid===sid).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
@@ -172,7 +173,7 @@ function stat(sid){const w=siteWork(sid),s=D.sites[sid]||{};const gross=w.reduce
 function allStat(){let r={days:0,g:0,gross:0,tax:0,net:0,rv:0,due:0};Object.keys(D.sites).forEach(id=>{const t=stat(id);for(const k in r)if(k!=='days')r[k]+=t[k]});r.days=new Set(D.work.map(e=>e.date)).size;return r}
 function monthStat(ym){const w=D.work.filter(e=>e.date.startsWith(ym));let gross=0,net=0;w.forEach(e=>{const a=eAmt(e);gross+=a;net+=a-Math.floor(a*num(D.sites[e.sid]?.tax)/100)});
   const rv=D.pays.filter(p=>(p.date||'').startsWith(ym)).reduce((a,p)=>a+num(p.amt),0);
-  return{days:new Set(w.map(e=>e.date)).size,g:w.reduce((a,e)=>a+num(e.g||1),0),gross,net,rv}}
+  return{days:new Set(w.map(e=>e.date)).size,g:w.reduce((a,e)=>a+num(e.g||1),0),gross,net,rv,cost:w.reduce((a,e)=>a+eCost(e),0)}}
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const fmtG=g=>Math.round(g*10)/10;
 
@@ -186,7 +187,7 @@ function render(){
   const app=$('#app');
   if(S.view==='site'){if(!D.sites[S.sid])return go('home');app.innerHTML=siteView()}
   else app.innerHTML=S.tab==='cal'?homeCal():S.tab==='sites'?homeSites():homeMoney();
-  app.insertAdjacentHTML('beforeend',`<div class="maker"><b>시선인테리어필름</b> 일당수첩 · 무료 배포판<br>만든 곳: 시선인테리어필름 (인천)<br><a href="tel:01099859426">인테리어 필름 시공 문의 010-9985-9426</a></div><div class="brand">SISUN INTERIOR</div>`);
+  app.insertAdjacentHTML('beforeend',`<div class="maker"><b>시선인테리어필름</b> 일당수첩 · 무료 배포판<br>만든 곳: 시선인테리어필름 (인천)<br><a href="tel:01099859426">인테리어 필름 시공 문의 010-9985-9426</a><br><a href="https://blog.naver.com/duke2678" target="_blank" rel="noopener" onclick="return openExt(this.href)">📷 시공 사례 보기 (네이버 블로그)</a></div><div class="brand">SISUN INTERIOR</div>`);
 }
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function go(v){if(v==='home')cleanEmpty();S.view=v;S.edit=null;render();window.scrollTo(0,0)}
@@ -210,7 +211,7 @@ function installCard(){if(CAP||isStandalone)return'';try{if(localStorage.getItem
   return '';}
 function homeCal(){
   let h=tabs()+installCard();
-  const od=overdue();if(od.length)h+=`<div class="card" style="border:1.5px solid var(--red);background:#fff5f3"><h2 style="color:var(--red)">⚠ 약속한 날이 지났는데 못 받은 돈</h2><div class="tbl">`+od.map(s=>`<div class="l" onclick="openSite('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name||'현장')}</b><br><small>${dlabel(s.dueDate)} 약속${s.boss?' · '+esc(s.boss):''}</small></span><span class="minus">${won(stat(s.id).due)}</span></div>`).join('')+`</div></div>`;
+  const od=overdue();if(od.length)h+=`<div class="card" style="border:1.5px solid var(--red);background:#fff5f3"><h2 style="color:var(--red)">⚠ 약속한 날이 지났는데 못 받은 돈</h2><div class="tbl">`+od.map(s=>`<div class="l" onclick="openSite('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name||'현장')}</b><br><small>${dlabel(s.dueDate)} 약속${s.boss?' · '+esc(s.boss):''}</small></span><span class="minus">${won(stat(s.id).due)}</span></div>`).join('')+`</div><p class="hint">먼저 현장에 들어가서 <b>청구 문자</b>를 보내 두세요. 그래도 안 주면 고용노동부에 상담할 수 있어요. 이 앱의 일한 날 기록과 보낸 청구 문자가 증거가 돼요.</p><a class="tel" style="color:var(--red);border-color:var(--red)" href="tel:1350">📞 고용노동부 상담 1350</a></div>`;
   const act=Object.values(D.sites).filter(s=>!s.done);
   if(!Object.keys(D.sites).length)h+=`<div class="card guide"><h2>👋 처음 쓰시나요?</h2><ol><li><b>🏗 현장</b>에서 일하러 가는 현장과 일당을 등록하세요</li><li>일한 날 달력에서 날짜를 누르고 <b>＋ 일한 현장 추가</b>를 누르세요</li><li>돈을 받으면 현장에서 <b>받은 돈</b>을 적으세요. 받을 돈이 자동 계산돼요</li></ol></div>`;
   if(D.work.length>=10&&(!D.lastBackup||Date.now()-D.lastBackup>30*864e5))h+=`<div class="card" style="padding:10px 14px;font-size:.88em;display:flex;gap:10px;align-items:center"><span>📦</span><span style="flex:1">기록이 쌓였어요. 폰 분실에 대비해 <b>백업</b>을 해 두세요.</span><button class="mini" onclick="S.tab='money';render();setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50)">백업하기</button></div>`;
@@ -226,14 +227,14 @@ function homeCal(){
   h+='</div></div>';
   h+=dayPanel(m[S.sel]||[]);
   const M=monthStat(S.ym);
-  h+=`<div class="card"><h2>📊 ${mo}월 합계</h2><div class="stat" style="margin:0"><div><small>일한 날</small><b>${M.days}일</b> <small style="display:inline">(${fmtG(M.g)}공수)</small></div><div><small>번 돈 (공제 전)</small><b>${won(M.gross)}</b></div><div><small>이 달 받은 돈</small><b class="plus">${won(M.rv)}</b></div><div><small>전체 받을 돈</small><b class="${allStat().due>0?'due':''}">${won(allStat().due)}</b></div></div></div>`;
+  h+=`<div class="card"><h2>📊 ${mo}월 합계</h2><div class="stat" style="margin:0"><div><small>일한 날</small><b>${M.days}일</b> <small style="display:inline">(${fmtG(M.g)}공수)</small></div><div><small>번 돈 (공제 전)</small><b>${won(M.gross)}</b></div><div><small>이 달 받은 돈</small><b class="plus">${won(M.rv)}</b></div><div><small>전체 받을 돈</small><b class="${allStat().due>0?'due':''}">${won(allStat().due)}</b></div></div>${M.cost?`<p class="hint">이 달 쓴 경비 ${won(M.cost)} → 경비 빼고 남는 돈 <b>${won(M.net-M.cost)}</b></p>`:''}</div>`;
   return h;
 }
 function dayPanel(list){
   const ds=S.sel;let h=`<div class="card"><h2>📋 ${dlabel(ds)}<span class="r">${list.length?won(list.reduce((a,e)=>a+eAmt(e),0)):''}</span></h2>`;
   if(!list.length&&!S.edit&&!S.pick)h+=`<div class="empty" style="padding:6px">이 날은 일한 기록이 없어요</div>`;
   list.forEach(e=>{const s=D.sites[e.sid];if(S.edit===e.id){h+=editBox(e);return}
-    h+=`<button class="ent" onclick="S.edit='${e.id}';S.pick=false;rerender()"><span class="dot" style="background:${siteCol(s)}"></span><span class="nm"><b>${esc(s?.name||'삭제된 현장')}</b><small>${gtxt(num(e.g||1))} · 일당 ${comma(e.wage)}${num(e.extra)?` · 추가 ${comma(e.extra)}`:''}${e.tin||e.tout?` · ${esc(e.tin||'?')}~${esc(e.tout||'?')}`:''}${e.note?' · '+esc(e.note):''}</small></span><span class="amt">${won(eAmt(e))}</span></button>`});
+    h+=`<button class="ent" onclick="S.edit='${e.id}';S.pick=false;rerender()"><span class="dot" style="background:${siteCol(s)}"></span><span class="nm"><b>${esc(s?.name||'삭제된 현장')}</b><small>${gtxt(num(e.g||1))} · 일당 ${comma(e.wage)}${num(e.extra)?` · 추가 ${comma(e.extra)}`:''}${eCost(e)?` · 경비 ${comma(e.cost)}`:''}${e.tin||e.tout?` · ${esc(e.tin||'?')}~${esc(e.tout||'?')}`:''}${e.note?' · '+esc(e.note):''}</small></span><span class="amt">${won(eAmt(e))}</span></button>`});
   if(S.edit==='new')h+=editBox(null);
   else if(S.pick){const act=Object.values(D.sites).filter(s=>!s.done).sort((a,b)=>(b.upd||0)-(a.upd||0));
     h+=`<div class="pick"><p class="hint">어느 현장에서 일했나요?</p>`+act.map(s=>`<button onclick="addEntry('${s.id}')"><span class="dot" style="background:${siteCol(s)}"></span>${esc(s.name||'이름 없는 현장')} <small style="margin-left:auto;color:var(--sub);font-weight:500">${won(s.wage)}</small></button>`).join('')+`<button onclick="newSite('${ds}')" style="color:var(--gd2)">＋ 새 현장 등록하기</button><button onclick="S.pick=false;render()" style="color:var(--sub);font-weight:500;justify-content:center">닫기</button></div>`}
@@ -246,6 +247,7 @@ function editBox(e){const x=e||S.draft;const s=D.sites[x.sid];
   <div class="grid2"><div><label class="f">일당</label><input class="money" inputmode="numeric" value="${comma(x.wage)}" oninput="setE('wage',this.value,1)" onblur="this.value=comma(num(this.value))"></div>
   <div><label class="f">추가수당 (야근 등)</label><input class="money" inputmode="numeric" value="${comma(x.extra)}" placeholder="0" oninput="setE('extra',this.value,1)" onblur="this.value=comma(num(this.value))"></div></div>
   <div class="grid2"><div><label class="f">출근 시간</label><input type="time" value="${esc(x.tin||'')}" onchange="setE('tin',this.value,1)"></div><div><label class="f">퇴근 시간</label><input type="time" value="${esc(x.tout||'')}" onchange="setE('tout',this.value,1)"></div></div>
+  <label class="f">내가 쓴 경비 (기름값·식대·주차 등)</label><input class="money" inputmode="numeric" value="${comma(x.cost)}" placeholder="0 · 받을 돈에서 빠지지 않아요" oninput="setE('cost',this.value,1)" onblur="this.value=comma(num(this.value))">
   <label class="f">메모 (작업 내용)</label><input value="${esc(x.note)}" placeholder="예) 방문 필름, 야근 2시간" oninput="setE('note',this.value,1)">
   <p class="hint">이 날 받을 돈: <b id="eAmt">${won(eAmt(x))}</b></p>
   <div class="row2">${e?`<button class="btn del" onclick="delEntry('${e.id}')">삭제</button>`:`<button class="btn line" onclick="S.edit=null;S.draft=null;render()">취소</button>`}<button class="btn" onclick="saveEntry()">저장</button></div></div>`}
@@ -277,7 +279,7 @@ function newSite(ds){const id=nid(),used=Object.values(D.sites).filter(x=>!x.don
   D.sites[id]={id,ci,name:'',company:'',boss:'',btel:'',addr:'',wage:last?num(last.wage):0,tax:last?num(last.tax):0,payday:'',memo:'',done:false,upd:Date.now()};save();
   S.sid=id;S.pendDate=ds||null;S.pick=false;go('site');setTimeout(()=>$('#sName')?.focus(),60)}
 function openSite(id){S.sid=id;S.pendDate=null;go('site')}
-function setS(k,v){const s=D.sites[S.sid];s[k]=(k==='wage'||k==='tax')?num(v):v;s.upd=Date.now();save();if(k==='name')$('#title').textContent=v||'새 현장';if(k==='wage'||k==='tax')refreshSum();if(k==='btel'){const a=$('#telA');if(a){a.hidden=!v;a.href='tel:'+String(v).replace(/[^\d+]/g,'')}}}
+function setS(k,v){const s=D.sites[S.sid];s[k]=(k==='wage'||k==='tax')?num(v):k==='ret'?!!v:v;s.upd=Date.now();save();if(k==='name')$('#title').textContent=v||'새 현장';if(k==='wage'||k==='tax')refreshSum();if(k==='btel'){const a=$('#telA');if(a){a.hidden=!v;a.href='tel:'+String(v).replace(/[^\d+]/g,'')}}}
 function sumBox(sid){const t=stat(sid),s=D.sites[sid];
   return `<div class="sum" id="sumBox"><div class="l"><span>일한 날</span><span>${t.days}일 (${fmtG(t.g)}공수)</span></div>
   <div class="l"><span>인건비 합계</span><span>${won(t.gross)}</span></div>${num(s.tax)?`<div class="l"><span>− 공제 ${num(s.tax)}%</span><span>${won(t.tax)}</span></div><div class="l"><span>실제 받을 총액</span><span>${won(t.net)}</span></div>`:''}
@@ -300,6 +302,7 @@ function siteView(){
   <div><label class="f">세금 공제</label><select onchange="setS('tax',this.value)">${[[0,'공제 없음'],[3.3,'3.3% 공제'],[8.8,'8.8% 공제']].map(([v,l])=>`<option value="${v}" ${num(s.tax)===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
   <div class="grid2"><div><label class="f">돈 받기로 한 날 (설명)</label><input value="${esc(s.payday)}" placeholder="예) 매월 10일, 주급" oninput="setS('payday',this.value)"></div>
   <div><label class="f">다음 받을 날짜</label><input type="date" value="${esc(s.dueDate||'')}" onchange="setS('dueDate',this.value);rerender()"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:.9em"><input type="checkbox" ${s.ret?'checked':''} onchange="setS('ret',this.checked);rerender()" style="width:22px;min-height:0;flex:none"> 퇴직공제 현장 (출퇴근 때 전자카드 찍는 건설현장)</label>
   <p class="hint">일당을 바꿔도 이미 적은 날의 금액은 그대로예요. 새로 적는 날부터 바뀐 일당이 들어가요.</p></div>`;
   h+=sumBox(s.id);
   // 받은 돈
@@ -352,10 +355,11 @@ function homeMoney(){
   h+='</div>';
   // 월별
   const months=[...new Set([...D.work.map(e=>e.date.slice(0,7)),...D.pays.map(p=>(p.date||'').slice(0,7)).filter(Boolean)])].sort().reverse().slice(0,12);
-  if(months.length){h+=`<div class="card"><h2>📆 월별 정리</h2><div class="tbl">`+months.map(ym=>{const M=monthStat(ym);return `<div class="l"><span><b>${+ym.slice(0,4)}년 ${+ym.slice(5)}월</b><br><small>${M.days}일 · ${fmtG(M.g)}공수 · 받은 돈 ${comma(M.rv)||0}</small></span><span>${won(M.gross)}</span></div>`}).join('')+`</div></div>`}
+  if(months.length){h+=`<div class="card"><h2>📆 월별 정리</h2><div class="tbl">`+months.map(ym=>{const M=monthStat(ym);return `<div class="l"><span><b>${+ym.slice(0,4)}년 ${+ym.slice(5)}월</b><br><small>${M.days}일 · ${fmtG(M.g)}공수 · 받은 돈 ${comma(M.rv)||0}${M.cost?' · 경비 '+comma(M.cost):''}</small></span><span>${won(M.gross)}</span></div>`}).join('')+`</div></div>`}
   const years=[...new Set(D.work.map(e=>e.date.slice(0,4)))].sort().reverse();
   if(years.length){h+=`<div class="card"><h2>🧾 연도별 합계 <small style="font-weight:500;color:var(--sub);font-size:.75em">5월 종합소득세 신고용</small></h2><div class="tbl">`+years.map(y=>{const w=D.work.filter(e=>e.date.startsWith(y));let g=0,tx=0;w.forEach(e=>{const a=eAmt(e);g+=a;tx+=Math.floor(a*num(D.sites[e.sid]?.tax)/100)});
     return `<div class="l"><span><b>${y}년</b><br><small>${new Set(w.map(e=>e.date)).size}일 일함${tx?` · 떼인 세금 약 ${comma(tx)}원`:''}</small></span><span>${won(g)}</span></div>`}).join('')+`</div><p class="hint">3.3%를 떼였다면 다음 해 5월 종합소득세 신고 때 돌려받을 수 있는 경우가 많아요. 홈택스나 세무서에 문의해 보세요.</p></div>`}
+  h+=benefitCard();
   // 내 정보
   h+=`<div class="card"><h2>🙋 내 정보 <small style="font-weight:500;color:var(--sub);font-size:.75em">청구 문자에 들어가요</small></h2>
   <div class="grid2"><div><label class="f">이름</label><input value="${esc(D.me.name)}" placeholder="홍길동" oninput="D.me.name=this.value;save()"></div><div><label class="f">연락처</label><input inputmode="tel" value="${esc(D.me.tel)}" placeholder="010-0000-0000" oninput="D.me.tel=this.value;save()"></div></div>
@@ -365,6 +369,19 @@ function homeMoney(){
   h+=`<div class="card"><h2>📤 앱 공유하기</h2><p class="hint" style="margin-top:0">동료에게 링크를 보내면, 누르기만 하면 설치 화면이 열려요.</p><button class="btn" onclick="shareApp('')">앱 링크 보내기 (자동 구분)</button><div class="row2" style="margin-top:8px"><button class="btn line" onclick="shareApp('iphone')">🍎 아이폰용</button><button class="btn line" onclick="shareApp('android')">🤖 안드로이드용</button></div></div>`;
   return h;
 }
+function daysIn(from,to){return new Set(D.work.filter(e=>e.date>=from&&e.date<=to).map(e=>e.date)).size}
+function shiftD(days){const d=new Date(today()+'T00:00');d.setDate(d.getDate()+days);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function benefitCard(){if(!D.work.length)return'';const td=today();
+  const d30=daysIn(shiftD(-30),td),d14=daysIn(shiftD(-14),td),d18m=daysIn(shiftD(-548),td);
+  const rd=new Set(D.work.filter(e=>D.sites[e.sid]?.ret).map(e=>e.date)).size;
+  const cost=D.work.reduce((a,e)=>a+eCost(e),0);
+  let h=`<div class="card"><h2>🧰 챙길 돈 · 받을 수 있는 것</h2><div class="tbl">`;
+  if(cost)h+=`<div class="l"><span><b>내가 쓴 경비 합계</b><br><small>기름값·식대 등 (받을 돈에는 안 빠짐)</small></span><span class="minus">${won(cost)}</span></div>`;
+  h+=`<div class="l"><span><b>퇴직공제 찍힌 날</b><br><small>${rd?'하루 약 6,200~8,200원씩 적립 (현장마다 다름) · 252일 넘게 쌓이면 받을 수 있어요':'현장 정보에서 \'퇴직공제 현장\'에 체크하면 세어 드려요'}</small></span><span>${rd?rd+'일<br><small>약 '+comma(rd*6200)+'~'+comma(rd*8200)+'원</small>':'-'}</span></div>`;
+  h+=`<div class="l"><span><b>실업급여 체크</b><br><small>최근 18개월 ${d18m}일 일함 (180일 이상 필요)<br>최근 1개월 ${d30}일 일함 (10일 미만이어야 함)${d14===0?'<br>최근 14일 쉼 (건설일용은 이것도 인정)':''}</small></span><span class="${d18m>=180&&(d30<10||d14===0)?'plus':''}">${d18m>=180&&(d30<10||d14===0)?'신청<br>가능성 있음':'아직<br>조건 안 됨'}</span></div></div>
+  <p class="hint">이 앱에 적은 날만 세요. 실제로는 업체가 고용보험·퇴직공제를 신고한 날 기준이라 다를 수 있어요. 정확한 건 아래에서 확인하세요.</p>
+  <div class="row2"><a class="tel" href="tel:1350" style="justify-content:center">📞 고용센터</a><a class="tel" href="tel:16661133" style="justify-content:center">📞 퇴직공제회</a></div></div>`;
+  return h}
 function backupCode(){D.lastBackup=Date.now();save();return 'SISUNILDANG:'+JSON.stringify(D)}
 function restore(){const t=prompt('복사해 둔 백업 코드를 붙여넣어 주세요');if(!t)return;
   try{const o=JSON.parse(t.trim().replace(/^SISUNILDANG:/,''));if(!o||typeof o.sites!=='object'||!Array.isArray(o.work))throw 0;
@@ -380,7 +397,7 @@ function claimText(sid,ym){const s=D.sites[sid],t=stat(sid);let w=siteWork(sid);
     w.forEach(e=>L.push(`- ${dshort(e.date)} ${gtxt(num(e.g||1))} ${won(eAmt(e))}${num(e.extra)?' (추가 '+comma(e.extra)+' 포함)':''}${e.tin&&e.tout?` [${e.tin}~${e.tout}]`:''}`));
     L.push('',`${+ym.slice(5)}월 인건비: ${won(gross)}`);if(tax)L.push(`공제(${num(s.tax)}%): -${won(tax)}`,`▶ 청구 금액: ${won(gross-tax)}`);else L[L.length-1]='▶ '+L[L.length-1];
     if(t.due>gross-tax)L.push(`(이전 미지급 포함 전체 남은 금액: ${won(t.due)})`);
-    if(D.me.bank)L.push('',`입금 계좌: ${D.me.bank}`);if(D.me.tel)L.push(`연락처: ${D.me.tel}`);L.push('','— 시선인테리어필름 일당수첩 앱');return L.join('\n')}
+    if(D.me.bank)L.push('',`입금 계좌: ${D.me.bank}`);if(D.me.tel)L.push(`연락처: ${D.me.tel}`);L.push('',SIGN);return L.join('\n')}
   const L=[`[인건비 청구] ${D.me.name||''}`.trim(),`현장: ${s.name||'-'}${s.company?' ('+s.company+')':''}`];
   if(t.first)L.push(`기간: ${dshort(t.first)} ~ ${dshort(t.last)}`);
   L.push(`일한 날: ${t.days}일 (${fmtG(t.g)}공수)`,'');
@@ -390,10 +407,12 @@ function claimText(sid,ym){const s=D.sites[sid],t=stat(sid);let w=siteWork(sid);
   L.push(`받은 돈: ${won(t.rv)}`,`▶ 남은 금액: ${won(t.due)}`);
   if(D.me.bank)L.push('',`입금 계좌: ${D.me.bank}`);
   if(D.me.tel)L.push(`연락처: ${D.me.tel}`);
-  L.push('','— 시선인테리어필름 일당수첩 앱');return L.join('\n')}
+  L.push('',SIGN);return L.join('\n')}
+const SIGN='— 일당수첩 앱 (무료) · 시선인테리어필름\n  인테리어 필름 시공 문의 010-9985-9426';
 const APP_BASE='https://sisun1004.github.io/sisun-ildang/';
 function shareApp(os){const u=APP_BASE+(os==='iphone'?'iphone/':os==='android'?'android/':'download.html');const who=os==='iphone'?'아이폰용 ':os==='android'?'안드로이드용 ':'';
-  shareText(`📒 [일당수첩] ${who}앱\n일한 날·현장·받을 돈을 달력으로 정리하고, 밀린 일당 청구 문자도 바로 보내요. (무료)\n\n👇 눌러서 설치\n${u}\n\n— 시선인테리어필름`)}
+  shareText(`📒 [일당수첩] ${who}앱\n일한 날·현장·받을 돈을 달력으로 정리하고, 밀린 일당 청구 문자도 바로 보내요. (무료)\n\n👇 눌러서 설치\n${u}\n\n— 시선인테리어필름 (인테리어 필름 시공 010-9985-9426)`)}
+function openExt(u){if(CAP&&CAP.Browser){CAP.Browser.open({url:u}).catch(()=>location.href=u);return false}return true}
 async function shareText(t,msg){
   if(CAP&&CAP.Share){try{await CAP.Share.share({text:t,dialogTitle:'보낼 곳을 고르세요 (카카오톡·문자 등)'});return}catch(e){if(e&&/cancel/i.test(e.message||''))return}}
   if(!CAP&&navigator.share&&!msg){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
