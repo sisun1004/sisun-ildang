@@ -117,6 +117,10 @@ textarea{min-height:64px;resize:vertical}
 .guide ol{margin:6px 0 0;padding-left:1.3em}.guide li{margin:4px 0}
 .maker{text-align:center;font-size:12px;color:#8d877b;margin-top:28px;line-height:1.7}
 .maker b{color:var(--gd2)}.maker a{color:#8d877b}
+.ad{display:flex;align-items:center;gap:10px;text-decoration:none;background:linear-gradient(135deg,#0f7a5a,#0b5a43);color:#fff;border:2px solid var(--gd);border-radius:14px;padding:11px 14px;margin-bottom:12px;box-shadow:0 3px 10px rgba(15,122,90,.35)}
+.ad .ic{font-size:1.4em;flex:none}.ad .tx{flex:1;min-width:0}.ad b{display:block;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ad small{display:block;font-size:.72em;color:#f3dfae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad .go{flex:none;background:var(--gd);color:#1b1b1b;font-weight:800;font-size:.8em;border-radius:20px;padding:5px 11px}
+.maker .blog{display:inline-block;margin-top:6px;background:#0f7a5a;color:#fff;border-radius:20px;padding:5px 14px;text-decoration:none;font-weight:700}
 .brand{text-align:center;font-size:11px;letter-spacing:.18em;color:#a39d90;margin:14px 0 4px}
 .toast{position:fixed;left:50%;bottom:calc(30px + var(--sab));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:.85em;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
 .toast.on{opacity:.93}
@@ -187,7 +191,7 @@ function render(){
   const app=$('#app');
   if(S.view==='site'){if(!D.sites[S.sid])return go('home');app.innerHTML=siteView()}
   else app.innerHTML=S.tab==='cal'?homeCal():S.tab==='sites'?homeSites():homeMoney();
-  app.insertAdjacentHTML('beforeend',`<div class="maker"><b>시선인테리어필름</b> 일당수첩 · 무료 배포판<br>만든 곳: 시선인테리어필름 (인천)<br><a href="tel:01099859426">인테리어 필름 시공 문의 010-9985-9426</a><br><a href="https://blog.naver.com/duke2678" target="_blank" rel="noopener" onclick="return openExt(this.href)">📷 시공 사례 보기 (네이버 블로그)</a></div><div class="brand">SISUN INTERIOR</div>`);
+  app.insertAdjacentHTML('beforeend',`<div class="maker"><b>시선인테리어필름</b> 일당수첩 · 무료 배포판<br>만든 곳: 시선인테리어필름 (인천)<br><a href="tel:01099859426">인테리어 필름 시공 문의 010-9985-9426</a><br><a class="blog" href="https://blog.naver.com/duke2678" target="_blank" rel="noopener" onclick="return openExt(this.href)">📷 시공 사례 보기 (네이버 블로그)</a></div><div class="brand">SISUN INTERIOR</div>`);
 }
 function rerender(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function go(v){if(v==='home')cleanEmpty();S.view=v;S.edit=null;render();window.scrollTo(0,0)}
@@ -209,8 +213,10 @@ function installCard(){if(CAP||isStandalone)return'';try{if(localStorage.getItem
   if(inApp)return `<div class="inst">${hide}<b>📲 앱으로 설치하려면</b><br>지금은 카카오톡(앱 안) 화면이에요. 오른쪽 위 <b>⋯</b> 또는 <b>⋮</b> 메뉴 → <b>${isIOS?'Safari로 열기':'다른 브라우저로 열기'}</b>를 누른 뒤 설치하세요.${/KAKAOTALK/i.test(UA)?`<br><a class="mini" style="display:inline-block;margin-top:8px;text-decoration:none" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.href)}">바로 열기</a>`:''}</div>`;
   if(isIOS)return `<div class="inst">${hide}<b>📲 아이폰 홈 화면에 설치하기</b><ol><li>Safari 아래(또는 위)의 <span class="share">⬆︎</span> <b>공유</b> 버튼을 누르세요 (안 보이면 <b>⋯</b> → 공유)</li><li>목록을 올려서 <b>홈 화면에 추가</b>를 누르세요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝! 홈 화면의 <b>일당수첩</b> 아이콘으로 여세요</li></ol></div>`;
   return '';}
+const BLOG='https://blog.naver.com/duke2678';
+const adBar=()=>`<a class="ad" href="${BLOG}" target="_blank" rel="noopener" onclick="return openExt(this.href)"><span class="ic">🏠</span><span class="tx"><b>필름 시공 사례 보기</b><small>시선인테리어필름 · 010-9985-9426</small></span><span class="go">보기 ›</span></a>`;
 function homeCal(){
-  let h=tabs()+installCard();
+  let h=adBar()+tabs()+installCard();
   const od=overdue();if(od.length)h+=`<div class="card" style="border:1.5px solid var(--red);background:#fff5f3"><h2 style="color:var(--red)">⚠ 약속한 날이 지났는데 못 받은 돈</h2><div class="tbl">`+od.map(s=>`<div class="l" onclick="openSite('${s.id}')" style="cursor:pointer"><span><b>${esc(s.name||'현장')}</b><br><small>${dlabel(s.dueDate)} 약속${s.boss?' · '+esc(s.boss):''}</small></span><span class="minus">${won(stat(s.id).due)}</span></div>`).join('')+`</div><p class="hint">먼저 현장에 들어가서 <b>청구 문자</b>를 보내 두세요. 그래도 안 주면 고용노동부에 상담할 수 있어요. 이 앱의 일한 날 기록과 보낸 청구 문자가 증거가 돼요.</p><a class="tel" style="color:var(--red);border-color:var(--red)" href="tel:1350">📞 고용노동부 상담 1350</a></div>`;
   const act=Object.values(D.sites).filter(s=>!s.done);
   if(!Object.keys(D.sites).length)h+=`<div class="card guide"><h2>👋 처음 쓰시나요?</h2><ol><li><b>🏗 현장</b>에서 일하러 가는 현장과 일당을 등록하세요</li><li>일한 날 달력에서 날짜를 누르고 <b>＋ 일한 현장 추가</b>를 누르세요</li><li>돈을 받으면 현장에서 <b>받은 돈</b>을 적으세요. 받을 돈이 자동 계산돼요</li></ol></div>`;
@@ -408,7 +414,7 @@ function claimText(sid,ym){const s=D.sites[sid],t=stat(sid);let w=siteWork(sid);
   if(D.me.bank)L.push('',`입금 계좌: ${D.me.bank}`);
   if(D.me.tel)L.push(`연락처: ${D.me.tel}`);
   L.push('',SIGN);return L.join('\n')}
-const SIGN='— 일당수첩 앱 (무료) · 시선인테리어필름\n  인테리어 필름 시공 문의 010-9985-9426';
+const SIGN='— 일당수첩 앱 (무료) · 시선인테리어필름\n인테리어 필름 시공 문의 010-9985-9426\n시공 사례 보기 👉 https://blog.naver.com/duke2678';
 const APP_BASE='https://sisun1004.github.io/sisun-ildang/';
 function shareApp(os){const u=APP_BASE+(os==='iphone'?'iphone/':os==='android'?'android/':'download.html');const who=os==='iphone'?'아이폰용 ':os==='android'?'안드로이드용 ':'';
   shareText(`📒 [일당수첩] ${who}앱\n일한 날·현장·받을 돈을 달력으로 정리하고, 밀린 일당 청구 문자도 바로 보내요. (무료)\n\n👇 눌러서 설치\n${u}\n\n— 시선인테리어필름 (인테리어 필름 시공 010-9985-9426)`)}
